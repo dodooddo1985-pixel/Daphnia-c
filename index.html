@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>منظومة حراسات مجمع العيادات الدافنية</title>
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D9%85%D9%86%D8%B8%D9%88%D9%85%D8%A9%20%D8%AD%D8%B1%D8%A7%D8%B3%D8%A7%D8%AA%20%D9%85%D8%AC%D9%85%D8%B9%20%D8%A7%D9%84%D8%B9%D9%8A%D8%A7%D8%AF%D8%A7%D8%AA%20%D8%A7%D9%84%D8%AF%D8%A7%D9%81%D9%86%D9%8A%D8%A9%22%2C%22short_name%22%3A%22%D8%AD%D8%B1%D8%A7%D8%B3%D8%A7%D8%AA%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%231a3c5e%22%2C%22theme_color%22%3A%22%231a3c5e%22%7D">
+    <meta name="theme-color" content="#1a3c5e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231a3c5e'/%3E%3Ctext x='50' y='65' text-anchor='middle' font-size='50'%3E🏥%3C/text%3E%3C/svg%3E">
+    <style>
+        :root {
+            --primary: #1a3c5e;
+            --accent: #c9a96e;
+            --danger: #e74c3c;
+            --shadow: 0 4px 16px rgba(0,0,0,0.1);
+            --border-radius: 16px;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Segoe UI', 'Tajawal', 'Cairo', sans-serif;
+            background: #e8ecf1; min-height: 100vh; color: #2c3e50;
+            -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+        }
+        .login-container {
+            display: flex; justify-content: center; align-items: center; min-height: 100vh;
+            background: linear-gradient(135deg, #1a3c5e, #2c5a7a); padding: 20px;
+        }
+        .login-box {
+            background: #fff; border-radius: 24px; padding: 30px; width: 100%; max-width: 400px;
+            text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        .login-box h2 { color: var(--primary); margin-bottom: 20px; }
+        .login-box input {
+            width: 100%; padding: 16px; margin: 10px 0; border: 2px solid #ddd;
+            border-radius: 14px; font-size: 1rem; text-align: right; background: #fafafa;
+        }
+        .login-box button {
+            width: 100%; padding: 16px; background: var(--primary); color: #fff;
+            border: none; border-radius: 14px; font-size: 1.2rem; font-weight: 700; cursor: pointer;
+        }
+        .login-error { color: #e74c3c; margin-top: 12px; font-weight: 600; }
+
+        .app-container { display: none; padding: 16px; max-width: 1200px; margin: 0 auto; }
+        .header {
+            background: var(--primary); color: #fff; padding: 20px; border-radius: var(--border-radius);
+            text-align: center; margin-bottom: 20px; box-shadow: 0 8px 25px rgba(26,60,94,0.25);
+        }
+        .header h1 { font-size: clamp(1.2rem, 5vw, 2rem); margin: 8px 0; }
+        .badge { background: var(--accent); padding: 4px 16px; border-radius: 20px; font-size: 0.8rem; display: inline-block; margin-top: 8px; }
+
+        .card { background: #fff; border-radius: var(--border-radius); padding: 18px; margin-bottom: 20px; box-shadow: var(--shadow); }
+        .guards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+        .guard-input-group { background: #f9fafb; padding: 14px; border-radius: 14px; border: 1px solid #eee; }
+        .guard-input-group label { font-size: 0.85rem; font-weight: 700; color: #555; display: block; margin-bottom: 6px; }
+        .guard-input-group input {
+            width: 100%; padding: 12px 10px; border: 2px solid #e0e0e0; border-radius: 10px;
+            font-size: 0.9rem; background: #fff; text-align: right; margin-bottom: 6px;
+        }
+        .btn {
+            padding: 12px 20px; border: none; border-radius: 12px; font-weight: 600;
+            cursor: pointer; font-size: 0.9rem; transition: 0.15s; white-space: nowrap;
+        }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-accent { background: var(--accent); color: #fff; }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .watch-selector {
+            display: flex; align-items: center; gap: 10px; margin-top: 14px;
+            background: #f0f7ff; padding: 12px 16px; border-radius: 14px; flex-wrap: wrap;
+        }
+        .watch-selector select { padding: 10px 14px; border-radius: 10px; border: 2px solid #d0e2f5; font-family: inherit; }
+
+        .month-nav { display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap; }
+        .month-nav button { background: var(--primary); color: #fff; border: none; width: 44px; height: 44px; border-radius: 50%; font-size: 1.3rem; cursor: pointer; }
+        .month-label { font-size: clamp(1rem, 4vw, 1.5rem); font-weight: 800; color: var(--primary); }
+
+        .calendar-box { padding: 0; overflow: hidden; }
+        .weekdays { display: grid; grid-template-columns: repeat(7, 1fr); background: var(--primary); color: #fff; text-align: center; font-weight: 700; padding: 12px 0; }
+        .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; background: #e0e0e0; }
+        .day-cell {
+            aspect-ratio: 1/1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 4px; cursor: pointer; font-weight: 700; color: #fff; font-size: 0.85rem; background: #fff;
+        }
+        .day-cell .day-num { font-size: clamp(1rem, 3vw, 1.8rem); }
+        .day-cell .guard-name { font-size: clamp(0.5rem, 1.5vw, 0.75rem); background: rgba(255,255,255,0.25); padding: 2px 6px; border-radius: 12px; }
+        .guard-bg-0 { background: #3498db; } .guard-bg-1 { background: #e74c3c; } .guard-bg-2 { background: #27ae60; }
+        .guard-bg-3 { background: #f39c12; } .guard-bg-4 { background: #8e44ad; } .guard-bg-5 { background: #16a085; }
+        .cancelled-bg { background: #bdc3c7 !important; color: #555; } .substitute-bg { background: #e67e22 !important; }
+        .day-cell.today { box-shadow: 0 0 0 4px var(--accent); }
+
+        .modal-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5); display:flex; justify-content:center; align-items:center; z-index:1000; }
+        .modal { background:#fff; border-radius:20px; padding:24px; width:90%; max-width:420px; }
+        .notify-btn { background: #8e44ad; color: #fff; padding: 8px 16px; border-radius: 20px; font-size: 0.8rem; }
+
+        @media (max-width: 600px) {
+            .guards-grid { grid-template-columns: 1fr; }
+            .day-cell .day-num { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+<div id="loginScreen" class="login-container">
+    <div class="login-box">
+        <h2>🔐 تسجيل الدخول</h2>
+        <input type="text" id="usernameInput" placeholder="اسم المستخدم" autocomplete="off">
+        <input type="password" id="passwordInput" placeholder="كلمة المرور">
+        <button onclick="login()">دخول</button>
+        <div class="login-error" id="loginError"></div>
+    </div>
+</div>
+
+<div id="appContainer" class="app-container">
+    <div class="header">
+        <span style="font-size: clamp(2rem, 6vw, 3rem);">🏥</span>
+        <h1>مجمع العيادات الدافنية</h1>
+        <p>منظومة حراسات المبنى – يوم عمل (24 ساعة) + 5 أيام راحة</p>
+        <span class="badge">🔄 6 أفراد</span>
+    </div>
+
+    <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <h3>🛡️ بيانات الحراس</h3>
+            <div style="display:flex; gap:8px;">
+                <button class="btn btn-primary" onclick="changePassword()" style="background:#8e44ad;">🔑 تغيير كلمة المرور</button>
+                <button class="btn btn-danger" onclick="logout()">🚪 خروج</button>
+            </div>
+        </div>
+        <div class="guards-grid" id="guardsGrid"></div>
+        <div style="margin-top:12px; display:flex; gap:10px; align-items:center;">
+            <button class="btn btn-primary" onclick="saveGuards()">💾 حفظ الأسماء</button>
+            <span id="saveFeedback" style="color:#27ae60; font-weight:600; opacity:0;">✓ تم الحفظ</span>
+        </div>
+        <div class="watch-selector">
+            <label>🔍 تابع الحارس:</label>
+            <select id="watchGuardSelect" onchange="onWatchGuardChange()"><option value="-1">-- لا أتابع --</option></select>
+            <button id="notifyBtn" class="notify-btn" onclick="requestNotificationPermission()" style="display:none;">🔔 تفعيل الإشعارات</button>
+            <span id="notifyStatus" style="font-size:0.8rem; margin-right:8px;"></span>
+        </div>
+    </div>
+
+    <div class="card month-nav">
+        <button onclick="changeMonth(-1)">◀</button>
+        <span class="month-label" id="monthLabel"></span>
+        <button onclick="changeMonth(1)">▶</button>
+        <button class="btn btn-accent" onclick="goToToday()">📅 اليوم</button>
+    </div>
+
+    <div class="card calendar-box">
+        <div class="weekdays"><div>الأحد</div><div>الإثنين</div><div>الثلاثاء</div><div>الأربعاء</div><div>الخميس</div><div>الجمعة</div><div>السبت</div></div>
+        <div class="days-grid" id="daysGrid"></div>
+    </div>
+
+    <div class="card" id="summary"></div>
+    <div class="card"><h4>📋 التفاصيل</h4><div id="rosterList"></div></div>
+</div>
+
+<div class="modal-overlay" id="cancelModal" style="display:none">
+    <div class="modal">
+        <button onclick="closeCancelModal()" style="position:absolute; top:10px; left:16px; background:none; border:none; font-size:1.8rem;">✖</button>
+        <h4>إلغاء وردية</h4>
+        <input type="hidden" id="modalDate">
+        <select id="cancelReason"><option>مرض</option><option>إجازة</option><option>طارئ</option><option>أخرى</option></select>
+        <select id="substituteGuard"><option value="-1">-- بدون بديل --</option></select>
+        <button onclick="saveCancellation()" class="btn btn-primary" style="width:100%">💾 حفظ الإلغاء</button>
+        <button id="deleteCancelBtn" onclick="deleteCancellation()" class="btn btn-danger" style="width:100%; margin-top:8px; display:none;">🗑 حذف الإلغاء</button>
+    </div>
+</div>
+
+<script>
+    const TOTAL_GUARDS=6;
+    const DEFAULT_NAMES=['أحمد محمد','خالد علي','محمود إبراهيم','سعيد عمر','عبدالله حسن','يوسف خليل'];
+    const DEFAULT_PHONES=['0910000001','0910000002','0910000003','0910000004','0910000005','0910000006'];
+    const GUARD_COLORS=['#3498db','#e74c3c','#27ae60','#f39c12','#8e44ad','#16a085'];
+    let guardNames=[],guardPhones=[],watchedGuardIndex=-1,currentDate=new Date(),cancellations={};
+    const DEFAULT_PASS='1234';
+    let notificationPermission = false;
+
+    function getStoredPassword(){return localStorage.getItem('dafniya_pass')||DEFAULT_PASS}
+    function login(){
+        const u=document.getElementById('usernameInput').value.trim();
+        const p=document.getElementById('passwordInput').value.trim();
+        if(u==='admin'&&p===getStoredPassword()){
+            sessionStorage.setItem('dafniya_loggedIn','true');
+            document.getElementById('loginScreen').style.display='none';
+            document.getElementById('appContainer').style.display='block';
+            initApp();
+        }else{document.getElementById('loginError').textContent='❌ خطأ في الاسم أو كلمة المرور'}
+    }
+    function logout(){
+        sessionStorage.removeItem('dafniya_loggedIn');
+        document.getElementById('appContainer').style.display='none';
+        document.getElementById('loginScreen').style.display='flex';
+    }
+    function changePassword(){
+        const old=prompt('كلمة المرور الحالية:');
+        if(old!==getStoredPassword()){alert('خطأ');return}
+        const nw=prompt('كلمة المرور الجديدة (٣ أحرف على الأقل):');
+        if(!nw||nw.length<3){alert('كلمة المرور قصيرة');return}
+        localStorage.setItem('dafniya_pass',nw);alert('✅ تم تغيير كلمة المرور')
+    }
+
+    function loadAll(){
+        guardNames=JSON.parse(localStorage.getItem('dafniya_names'))||[...DEFAULT_NAMES];
+        guardPhones=JSON.parse(localStorage.getItem('dafniya_phones'))||[...DEFAULT_PHONES];
+        watchedGuardIndex=parseInt(localStorage.getItem('dafniya_watch'))||-1;
+        cancellations=JSON.parse(localStorage.getItem('dafniya_cancellations'))||{};
+        notificationPermission = localStorage.getItem('dafniya_notify') === 'granted';
+    }
+    function saveAll(){
+        localStorage.setItem('dafniya_names',JSON.stringify(guardNames));
+        localStorage.setItem('dafniya_phones',JSON.stringify(guardPhones));
+        localStorage.setItem('dafniya_watch',watchedGuardIndex);
+        localStorage.setItem('dafniya_cancellations',JSON.stringify(cancellations));
+    }
+    function getGuardForDate(d){const ref=new Date(2025,0,1);const diff=Math.floor((d-ref)/86400000);return((diff%6)+6)%6}
+    function formatKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+
+    function requestNotificationPermission() {
+        if (!("Notification" in window)) {
+            alert("المتصفح لا يدعم الإشعارات");
+            return;
+        }
+        Notification.requestPermission().then(permission => {
+            if (permission === "granted") {
+                notificationPermission = true;
+                localStorage.setItem('dafniya_notify', 'granted');
+                updateNotifyUI();
+            }
+        });
+    }
+
+    function updateNotifyUI() {
+        const btn = document.getElementById('notifyBtn');
+        const status = document.getElementById('notifyStatus');
+        if (watchedGuardIndex >= 0) {
+            btn.style.display = 'inline-block';
+            if (Notification.permission === 'granted') {
+                btn.textContent = '🔔 الإشعارات مفعلة';
+                btn.style.background = '#27ae60';
+                status.textContent = '';
+            } else {
+                btn.textContent = '🔔 تفعيل الإشعارات';
+                btn.style.background = '#8e44ad';
+                status.textContent = '(اضغط للتفعيل)';
+            }
+        } else {
+            btn.style.display = 'none';
+            status.textContent = '';
+        }
+    }
+
+    function sendTomorrowNotification() {
+        if (!notificationPermission || watchedGuardIndex < 0) return;
+        const today = new Date();
+        const tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate()+1);
+        if (getGuardForDate(tomorrow) === watchedGuardIndex) {
+            const name = guardNames[watchedGuardIndex];
+            const dateStr = `${tomorrow.getDate()} ${['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][tomorrow.getMonth()]}`;
+            if (Notification.permission === "granted") {
+                new Notification("تذكير مناوبة", {
+                    body: `${name} لديه مناوبة غداً (${dateStr}) - وردية 24 ساعة`,
+                    icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231a3c5e'/%3E%3Ctext x='50' y='65' text-anchor='middle' font-size='50'%3E🏥%3C/text%3E%3C/svg%3E"
+                });
+            }
+        }
+    }
+
+    function onWatchGuardChange(){
+        watchedGuardIndex = parseInt(document.getElementById('watchGuardSelect').value);
+        saveAll();
+        updateNotifyUI();
+        if (watchedGuardIndex >= 0 && Notification.permission === 'default') {
+            requestNotificationPermission();
+        }
+        renderAll();
+    }
+
+    function renderGuardsInputs(){
+        document.getElementById('guardsGrid').innerHTML = guardNames.map((n,i)=>`
+            <div class="guard-input-group">
+                <label>الحارس ${i+1}</label>
+                <input id="guardInput${i}" value="${n}">
+                <input id="phoneInput${i}" value="${guardPhones[i]||''}" placeholder="رقم الهاتف" dir="ltr">
+            </div>`).join('');
+        const sel = document.getElementById('watchGuardSelect');
+        sel.innerHTML = '<option value="-1">-- لا أتابع --</option>' + guardNames.map((n,i)=>`<option value="${i}" ${i===watchedGuardIndex?'selected':''}>${n}</option>`).join('');
+        document.getElementById('substituteGuard').innerHTML = '<option value="-1">-- بدون بديل --</option>' + guardNames.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
+        updateNotifyUI();
+    }
+
+    function saveGuards(){
+        for(let i=0;i<TOTAL_GUARDS;i++){
+            guardNames[i]=document.getElementById('guardInput'+i)?.value.trim()||DEFAULT_NAMES[i];
+            guardPhones[i]=document.getElementById('phoneInput'+i)?.value.trim()||'';
+        }
+        saveAll(); renderAll();
+        const fb=document.getElementById('saveFeedback'); fb.style.opacity=1; setTimeout(()=>fb.style.opacity=0,1500);
+    }
+
+    function changeMonth(d){currentDate.setMonth(currentDate.getMonth()+d);renderAll()}
+    function goToToday(){currentDate=new Date();renderAll()}
+
+    function openCancelModal(date){
+        document.getElementById('modalDate').value=formatKey(date);
+        const c=cancellations[formatKey(date)];
+        document.getElementById('cancelReason').value=c?.reason||'مرض';
+        document.getElementById('substituteGuard').value=c?.substituteIndex??-1;
+        document.getElementById('deleteCancelBtn').style.display=c?'block':'none';
+        document.getElementById('cancelModal').style.display='flex';
+    }
+    function closeCancelModal(){document.getElementById('cancelModal').style.display='none'}
+    function saveCancellation(){
+        const k=document.getElementById('modalDate').value;
+        cancellations[k]={reason:document.getElementById('cancelReason').value, substituteIndex:parseInt(document.getElementById('substituteGuard').value)};
+        saveAll(); closeCancelModal(); renderAll();
+    }
+    function deleteCancellation(){delete cancellations[document.getElementById('modalDate').value]; saveAll(); closeCancelModal(); renderAll();}
+
+    const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    function renderCalendar(){
+        const y=currentDate.getFullYear(), m=currentDate.getMonth();
+        document.getElementById('monthLabel').textContent = MONTHS[m]+' '+y;
+        const today=new Date(), todayKey=formatKey(today);
+        const firstDay=new Date(y,m,1), daysInMonth=new Date(y,m+1,0).getDate();
+        let html='';
+        for(let i=0;i<firstDay.getDay();i++) html+='<div class="day-cell" style="background:#f7f8f9"></div>';
+        for(let d=1;d<=daysInMonth;d++){
+            const cellDate=new Date(y,m,d), key=formatKey(cellDate);
+            const orig=getGuardForDate(cellDate), cancel=cancellations[key];
+            let bg=`guard-bg-${orig}`, name=guardNames[orig]||`ح.${orig+1}`;
+            if(cancel){
+                if(cancel.substituteIndex>=0){bg='substitute-bg'; name='🔄 '+(guardNames[cancel.substituteIndex]||'');}
+                else{bg='cancelled-bg'; name='🚫 '+name;}
+            }
+            html+=`<div class="day-cell ${bg} ${key===todayKey?' today':''}" onclick="openCancelModal(new Date(${y},${m},${d}))"><span class="day-num">${d}</span><span class="guard-name">${name}</span></div>`;
+        }
+        document.getElementById('daysGrid').innerHTML=html;
+    }
+
+    function updateSummary(){
+        const y=currentDate.getFullYear(), m=currentDate.getMonth(), days=new Date(y,m+1,0).getDate();
+        const counts=Array(6).fill(0);
+        for(let d=1;d<=days;d++){
+            const cell=new Date(y,m,d), cancel=cancellations[formatKey(cell)];
+            const g=cancel?.substituteIndex>=0?cancel.substituteIndex:getGuardForDate(cell);
+            if(!cancel||cancel.substituteIndex>=0) counts[g]++;
+        }
+        document.getElementById('summary').innerHTML='<strong>📊 الورديات:</strong> '+guardNames.map((n,i)=>`<span style="margin:4px;background:#f0f0f0;padding:6px 14px;border-radius:20px;display:inline-block;">${n}: <b>${counts[i]}</b></span>`).join('');
+    }
+
+    function renderRosterDetail(){
+        const y=currentDate.getFullYear(), m=currentDate.getMonth(), days=new Date(y,m+1,0).getDate();
+        const data=Array.from({length:6},()=>({days:[],cancelled:[]}));
+        for(let d=1;d<=days;d++){
+            const cell=new Date(y,m,d), cancel=cancellations[formatKey(cell)];
+            const orig=getGuardForDate(cell);
+            if(cancel){
+                data[orig].cancelled.push({day:d, reason:cancel.reason, sub:cancel.substituteIndex>=0?guardNames[cancel.substituteIndex]:null});
+                if(cancel.substituteIndex>=0) data[cancel.substituteIndex].days.push(d);
+            }else data[orig].days.push(d);
+        }
+        document.getElementById('rosterList').innerHTML=guardNames.map((n,i)=>{
+            const da=data[i].days.length?data[i].days.join('، '):'لا يوجد';
+            const ca=data[i].cancelled.map(c=>`${c.day} (${c.reason}${c.sub?' → '+c.sub:''})`).join(' | ');
+            return `<div style="background:#f9fafb;padding:10px;border-radius:12px;margin:6px 0;"><strong>${n}</strong> 📱 ${guardPhones[i]}<br>✅ ${da} ${ca?`<br>🚫 ${ca}`:''}</div>`;
+        }).join('');
+    }
+
+    function renderAll(){ renderCalendar(); updateSummary(); renderRosterDetail(); }
+
+    function initApp(){
+        loadAll();
+        if (Notification.permission === 'granted') notificationPermission = true;
+        renderGuardsInputs();
+        renderAll();
+        sendTomorrowNotification(); // تحقق فوري
+        // فحص دوري كل 30 دقيقة
+        setInterval(sendTomorrowNotification, 30 * 60 * 1000);
+    }
+
+    if(sessionStorage.getItem('dafniya_loggedIn')==='true'){
+        document.getElementById('loginScreen').style.display='none';
+        document.getElementById('appContainer').style.display='block';
+        initApp();
+    }
+    window.onclick=e=>{if(e.target===document.getElementById('cancelModal')) closeCancelModal()};
+</script>
+</body>
+</html>
